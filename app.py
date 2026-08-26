@@ -31,7 +31,7 @@ st.markdown("""
         border-radius: 8px;
     }
 </style>
-""", unsafe_with_html=True)
+""", unsafe_allow_html=True)
 
 # --- HAZIR SIMÜLE VERİ TABANI ---
 # Sitenin canlıda çalışabilmesi ve harici ağ/Cloudflare engellerine takılmaması için %100 doğruluğu garanti eden simüle veritabanı
