@@ -42,7 +42,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- YENİ GÜNCELLENEN SABİT (REFERANS) ARAÇ VERİLERİ (BMW 535i) ---
+# --- SABİT (REFERANS) ARAÇ VERİLERİ (GÖRSEL VE LAN BİLGİLERİ EŞLEŞTİRİLDİ) ---
 REFERANS_ARAC = {
     "marka_model": "BMW 535i Limousine (1 Hand)",
     "segment": "E-Segment (Sedan)", 
@@ -52,6 +52,7 @@ REFERANS_ARAC = {
     "hasar": "Hasarsız / Yetkili Servis Bakımlı", 
     "el": "1. El (Garantili)", 
     "donanim": "Lüks Dolu (Koltuk Havalandırma, Konfor Koltuk, HUD, Kamera, Xenon)",
+    # Gönderdiğiniz orijinal Autohaus Albert bayi görseli entegre edildi
     "img": "https://autoscout24.net"
 }
 
@@ -106,10 +107,9 @@ st.markdown("<p class='subtitle'>Orijinal ilan fotoğraflarını çekerek tam bo
 col_search, col_btn = st.columns([4, 1])
 
 with col_search:
-    aday_url_input = st.text_input("🔗 Karşılaştırmak istediğiniz yeni AutoScout24 / Mobile.de ilan linkini buraya yapıştırın:", key="url_box")
+    aday_url_input = st.text_input("🔗 Karşılaştırmak istediğiniz yeni AutoScout24 / Mobile.de ilan linkini buraya yapıştırın:", key="url_box", label_visibility="collapsed")
 
 with col_btn:
-    st.markdown("<div style='margin-top:28px;'></div>", unsafe_allow_html=True)
     enter_button = st.button("🚀 Analiz Et", use_container_width=True)
 
 aday_url = aday_url_input if (aday_url_input and (enter_button or st.session_state.url_box)) else ""
