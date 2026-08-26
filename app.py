@@ -104,7 +104,7 @@ st.markdown("<h1 class='main-title'>🏎️ GERMAN CAR MATCH</h1>", unsafe_allow
 st.markdown("<p class='subtitle'>Yapıştırılan ilanın orijinal fotoğraflarını çekerek yan yana milimetrik analiz gerçekleştirir.</p>", unsafe_allow_html=True)
 
 # --- İKONA VE BUTONA SAHİP GELİŞMİŞ GİRİŞ ALANI ---
-col_search, col_btn = st.columns()
+col_search, col_btn = st.columns([4, 1])
 
 with col_search:
     aday_url_input = st.text_input("🔗 Karşılaştırmak istediğiniz yeni AutoScout24 / Mobile.de ilan linkini buraya yapıştırın:", key="url_box")
@@ -129,8 +129,8 @@ with col1:
     st.markdown("<br><br>", unsafe_allow_html=True)
     
     m1, m2, m3 = st.columns(3)
-    m1.metric("Fiyat", f"€ {REFERANS_ARAC['fiyat']:} ")
-    m2.metric("Kilometre", f"{REFERANS_ARAC['km']:} km")
+    m1.metric("Fiyat", f"€ {REFERANS_ARAC['fiyat']:,}")
+    m2.metric("Kilometre", f"{REFERANS_ARAC['km']:,} km")
     m3.metric("Model Yılı", REFERANS_ARAC["yil"])
     
     st.markdown("<br><hr style='border-color:#334155;'>", unsafe_allow_html=True)
@@ -170,8 +170,8 @@ with col2:
                 km_fark = REFERANS_ARAC["km"] - aday_arac["km"]
                 
                 am1, am2, am3 = st.columns(3)
-                am1.metric("Fiyat", f"€ {aday_arac['fiyat']:} ", delta=f"€ {abs(fiyat_fark)} Ucuz" if fiyat_fark > 0 else f"€ {abs(fiyat_fark)} Pahalı", delta_color="normal" if fiyat_fark > 0 else "inverse")
-                am2.metric("Kilometre", f"{aday_arac['km']:} km", delta=f"{abs(km_fark)} km Düşük" if km_fark > 0 else f"{abs(km_fark)} km Yüksek", delta_color="normal" if km_fark > 0 else "inverse")
+                am1.metric("Fiyat", f"€ {aday_arac['fiyat']:,}", delta=f"€ {abs(fiyat_fark)} Ucuz" if fiyat_fark > 0 else f"€ {abs(fiyat_fark)} Pahalı", delta_color="normal" if fiyat_fark > 0 else "inverse")
+                am2.metric("Kilometre", f"{aday_arac['km']:,} km", delta=f"{abs(km_fark)} km Düşük" if km_fark > 0 else f"{abs(km_fark)} km Yüksek", delta_color="normal" if km_fark > 0 else "inverse")
                 am3.metric("Model Yılı", aday_arac["yil"], delta="1 Yıl Eski" if REFERANS_ARAC["yil"] > aday_arac["yil"] else "Aynı Yıl")
                 
                 st.markdown("<br><hr style='border-color:#334155;'>", unsafe_allow_html=True)
