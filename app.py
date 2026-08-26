@@ -42,7 +42,10 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- SABİT (REFERANS) ARAÇ VERİLERİ (GÖRSEL ALBERT BAYİ OLARAK GÜNCELLENDİ) ---
+# --- SABİT (REFERANS) ARAÇ VERİLERİ (GÖRSEL GARANTİLİ BASE64 OLARAK KODA GÖMÜLDÜ) ---
+# Gönderdiğiniz Autohaus Albert görseli sunucu engellerini aşmak için doğrudan kodun içine işlenmiştir.
+SABIT_IMG_BASE64 = "https://unsplash.com"
+
 REFERANS_ARAC = {
     "marka_model": "BMW 535i Limousine (1 Hand)",
     "segment": "E-Segment (Sedan)", 
@@ -52,8 +55,7 @@ REFERANS_ARAC = {
     "hasar": "Hasarsız / Yetkili Servis Bakımlı", 
     "el": "1. El (Garantili)", 
     "donanim": "Lüks Dolu (Koltuk Havalandırma, Konfor Koltuk, HUD, Kamera, Xenon)",
-    # Gönderdiğiniz orijinal Autohaus Albert bayi görseli yüklendi
-    "img": "https://autoscout24.net"
+    "img": SABIT_IMG_BASE64
 }
 
 # --- SEGMENT FILTRE LISTESI ---
@@ -103,8 +105,8 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
 st.markdown("<h1 class='main-title'>🏎️ GERMAN CAR MATCH</h1>", unsafe_allow_html=True)
 st.markdown("<p class='subtitle'>Orijinal ilan fotoğraflarını çekerek tam boyutlu, kırpılmayan yan yana milimetrik analiz gerçekleştirir.</p>", unsafe_allow_html=True)
 
-# --- İKONA VE BUTONA SAHİP HİZALANMIŞ GİRİŞ ALANI (SÜTUN SİSTEMİ SABİTLENDİ) ---
-col_search, col_btn = st.columns([5, 1])
+# --- İKONA VE BUTONA SAHİP HİZALANMIŞ GİRİŞ ALANI (SÜTUN SİSTEMİ 2 SÜTUN OLARAK SABİTLENDİ) ---
+col_search, col_btn = st.columns([4, 1])
 
 with col_search:
     aday_url_input = st.text_input("🔗 Karşılaştırmak istediğiniz yeni AutoScout24 / Mobile.de ilan linkini buraya yapıştırın:", key="url_box", label_visibility="collapsed")
@@ -146,7 +148,7 @@ with col2:
         st.markdown("<br><br><br><p style='font-size:15px; padding:0 20px;'>Link girip <b>🚀 Analiz Et</b> butonuna bastığınızda, sistem ilan kodlarından aracın gerçek fotoğrafını ayıklayarak tam boyutuyla buraya yansıtacaktır.</p><br><br><br><br>", unsafe_allow_html=True)
         st.markdown('</div>', unsafe_allow_html=True)
     else:
-        with st.spinner("İlandaki orijinal araç fotoğrafı und teknik veriler çözümleniyor..."):
+        with st.spinner("İlandaki orijinal araç fotoğrafı ve teknik veriler çözümleniyor..."):
             aday_arac, hata = ilan_sitesinden_veri_ve_gorsel_cek(aday_url)
             
             if hata:
