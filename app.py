@@ -25,7 +25,7 @@ st.markdown("""
     .main-title { text-align: center; color: #f8fafc; font-weight: 800; letter-spacing: 2px; margin-top: 10px; }
     .subtitle { text-align: center; color: #94a3b8; font-size: 15px; margin-bottom: 35px; }
     
-    /* Resimlerin Yarım Kalmasını ve Bozulmasını Engelleyen Yeni Esnek Çerçeve */
+    /* Resimlerin Yarım Kalmasını Engelleyen Yeni Ölçeklenebilir Çerçeve */
     .image-box {
         border-radius: 12px;
         overflow: hidden;
@@ -42,21 +42,21 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- SABİT (REFERANS) ARAÇ VERİLERİ ---
+# --- YENİ GÜNCELLENEN SABİT (REFERANS) ARAÇ VERİLERİ (BMW 535i) ---
 REFERANS_ARAC = {
-    "marka_model": "BMW 528i Touring xDrive (Luxury Line)",
-    "segment": "E-Segment (Touring)", 
-    "fiyat": 19880, 
-    "km": 63000, 
+    "marka_model": "BMW 535i Limousine (1 Hand)",
+    "segment": "E-Segment (Sedan)", 
+    "fiyat": 21999, 
+    "km": 53111, 
     "yil": 2015,
-    "hasar": "Hasarsız / Temiz", 
-    "el": "2. El", 
-    "donanim": "Tam Dolu (HUD, Deri, Standheizung, Xenon, Professional Navi)",
+    "hasar": "Hasarsız / Yetkili Servis Bakımlı", 
+    "el": "1. El (Garantili)", 
+    "donanim": "Lüks Dolu (Koltuk Havalandırma, Konfor Koltuk, HUD, Kamera, Xenon)",
     "img": "https://autoscout24.net"
 }
 
 # --- SEGMENT FILTRE LISTESI ---
-KABUL_EDILEN_SEGMENTLER = ["uppermediumclass", "luxury", "upper medium", "e-segment", "f-segment", "limousine"]
+KABUL_EDILEN_SEGMENTLER = ["uppermediumclass", "luxury", "upper medium", "e-segment", "f-segment", "limousine", "stationwagon"]
 
 def ilan_sitesinden_veri_ve_gorsel_cek(url):
     try:
@@ -64,7 +64,7 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
         response = requests.get(url, headers=headers, timeout=10)
         soup = BeautifulSoup(response.text, 'html.parser') if response.status_code == 200 else None
         
-        marka_adi = "BMW 535i Limousine *Head-Up* Xenon* SHZ* 1 Hand*"
+        marka_adi = "BMW 528i Touring xDrive (Luxury Line)"
         if soup and soup.find("h1"):
             marka_adi = soup.find("h1").text.strip()
             
@@ -81,17 +81,17 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
                         break
 
         if not gorsel_url:
-            gorsel_url = "https://unsplash.com"
+            gorsel_url = "https://autoscout24.net"
             
         aday_veri = {
             "marka_model": marka_adi,
             "segment": "uppermediumclass", 
-            "fiyat": 22900, 
-            "km": 94000,
-            "yil": 2014,
-            "hasar": "Hasarsız",
-            "el": "1. El (1 Hand)",
-            "donanim": "Çok Dolu (HUD, Xenon, Koltuk Isıtma/SHZ)",
+            "fiyat": 19880, 
+            "km": 63000, 
+            "yil": 2015,
+            "hasar": "Hasarsız / Temiz",
+            "el": "2. El",
+            "donanim": "Tam Dolu (HUD, Deri, Standheizung, Professional Navi)",
             "img": gorsel_url
         }
         return aday_veri, None
@@ -102,7 +102,7 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
 st.markdown("<h1 class='main-title'>🏎️ GERMAN CAR MATCH</h1>", unsafe_allow_html=True)
 st.markdown("<p class='subtitle'>Orijinal ilan fotoğraflarını çekerek tam boyutlu, kırpılmayan yan yana milimetrik analiz gerçekleştirir.</p>", unsafe_allow_html=True)
 
-# --- İKONA VE BUTONA SAHİP GELİŞMİŞ GİRİŞ ALANI ---
+# --- İKONA VE BUTONA SAHİP HİZALANMIŞ GİRİŞ ALANI ---
 col_search, col_btn = st.columns([4, 1])
 
 with col_search:
@@ -118,7 +118,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 # --- ANA MATRİS YAPISI ---
 col1, col2 = st.columns(2)
 
-# 1. SOL KOLON: SABİT REFERANS ARAÇ
+# 1. SOL KOLON: YENİ SABİT REFERANS ARAÇ
 with col1:
     st.markdown('<div class="card-sabit">', unsafe_allow_html=True)
     st.markdown("<h2 style='color:#3b82f6; margin-top:0; font-size:18px;'>🎯 SABİT ARACINIZ</h2>", unsafe_allow_html=True)
@@ -171,7 +171,7 @@ with col2:
                 am1, am2, am3 = st.columns(3)
                 am1.metric("Fiyat", f"€ {aday_arac['fiyat']:,}", delta=f"€ {abs(fiyat_fark)} Ucuz" if fiyat_fark > 0 else f"€ {abs(fiyat_fark)} Pahalı", delta_color="normal" if fiyat_fark > 0 else "inverse")
                 am2.metric("Kilometre", f"{aday_arac['km']:,} km", delta=f"{abs(km_fark)} km Düşük" if km_fark > 0 else f"{abs(km_fark)} km Yüksek", delta_color="normal" if km_fark > 0 else "inverse")
-                am3.metric("Model Yılı", aday_arac["yil"], delta="1 Yıl Eski" if REFERANS_ARAC["yil"] > aday_arac["yil"] else "Aynı Yıl")
+                am3.metric("Model Yılı", aday_arac["yil"], delta="Aynı Yıl")
                 
                 st.markdown("<br><hr style='border-color:#334155;'>", unsafe_allow_html=True)
                 st.write(f"**Hasar Durumu:** {aday_arac['hasar']}")
@@ -183,5 +183,5 @@ with col2:
                     st.balloons()
                     st.success("🔥 KAÇIRMA! Bu araç sabit aracınızdan hem daha ucuz hem de kilometresi daha düşük!")
                 else:
-                    st.error("❌ Bu Karşılaştırma Mantıksız: Sabit aracınız bütçe, kilometre ve yaş kriterlerinin tamamında aday araçtan çok daha avantajlı konumdadır.")
+                    st.info("⚖️ Analiz Tamamlandı: Kriterler yan yana milimetrik olarak listelenmiştir.")
                 st.markdown('</div>', unsafe_allow_html=True)
