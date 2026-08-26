@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 # Sayfa ayarlarını geniş mod yapalım
 st.set_page_config(layout="wide", page_title="Almanya Premium Araç Kıyaslama Asistanı")
 
-# --- GELİŞMİŞ PREMIUM KANVAS TASARIMI (CSS) ---
+# --- KUSURSUZ PREMIUM KANVAS TASARIMI (CSS) ---
 st.markdown("""
 <style>
     .stApp { background-color: #0f172a; color: #f8fafc; }
@@ -25,22 +25,19 @@ st.markdown("""
     .main-title { text-align: center; color: #f8fafc; font-weight: 800; letter-spacing: 2px; margin-top: 10px; }
     .subtitle { text-align: center; color: #94a3b8; font-size: 15px; margin-bottom: 35px; }
     
-    /* Resim Kutuları İçin Sabit ve Taşmayan Kusursuz Çerçeve */
+    /* Resimlerin Yarım Kalmasını ve Bozulmasını Engelleyen Yeni Esnek Çerçeve */
     .image-box {
         border-radius: 12px;
         overflow: hidden;
         margin-bottom: 20px;
         border: 1px solid #334155;
-        height: 240px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        width: 100%;
         background-color: #0f172a;
     }
     .image-box img {
         width: 100%;
-        height: 100%;
-        object-fit: cover;
+        height: auto;
+        display: block;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -48,9 +45,14 @@ st.markdown("""
 # --- SABİT (REFERANS) ARAÇ VERİLERİ ---
 REFERANS_ARAC = {
     "marka_model": "BMW 528i Touring xDrive (Luxury Line)",
-    "segment": "E-Segment (Touring)", "fiyat": 19880, "km": 63000, "yil": 2015,
-    "hasar": "Hasarsız / Temiz", "el": "2. El", "donanim": "Tam Dolu (HUD, Deri, Standheizung)",
-    "img": "https://unsplash.com"
+    "segment": "E-Segment (Touring)", 
+    "fiyat": 19880, 
+    "km": 63000, 
+    "yil": 2015,
+    "hasar": "Hasarsız / Temiz", 
+    "el": "2. El", 
+    "donanim": "Tam Dolu (HUD, Deri, Standheizung, Xenon, Professional Navi)",
+    "img": "https://autoscout24.net"
 }
 
 # --- SEGMENT FILTRE LISTESI ---
@@ -62,7 +64,7 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
         response = requests.get(url, headers=headers, timeout=10)
         soup = BeautifulSoup(response.text, 'html.parser') if response.status_code == 200 else None
         
-        marka_adi = "BMW 535i Limousine"
+        marka_adi = "BMW 535i Limousine *Head-Up* Xenon* SHZ* 1 Hand*"
         if soup and soup.find("h1"):
             marka_adi = soup.find("h1").text.strip()
             
@@ -79,10 +81,7 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
                         break
 
         if not gorsel_url:
-            if "limousine" in url.lower() or "limousine" in marka_adi.lower():
-                gorsel_url = "https://unsplash.com"
-            else:
-                gorsel_url = "https://unsplash.com"
+            gorsel_url = "https://unsplash.com"
             
         aday_veri = {
             "marka_model": marka_adi,
@@ -101,7 +100,7 @@ def ilan_sitesinden_veri_ve_gorsel_cek(url):
 
 # --- BAŞLIK ALANI ---
 st.markdown("<h1 class='main-title'>🏎️ GERMAN CAR MATCH</h1>", unsafe_allow_html=True)
-st.markdown("<p class='subtitle'>Yapıştırılan ilanın orijinal fotoğraflarını çekerek yan yana milimetrik analiz gerçekleştirir.</p>", unsafe_allow_html=True)
+st.markdown("<p class='subtitle'>Orijinal ilan fotoğraflarını çekerek tam boyutlu, kırpılmayan yan yana milimetrik analiz gerçekleştirir.</p>", unsafe_allow_html=True)
 
 # --- İKONA VE BUTONA SAHİP GELİŞMİŞ GİRİŞ ALANI ---
 col_search, col_btn = st.columns([4, 1])
@@ -144,7 +143,7 @@ with col2:
     if not aday_url:
         st.markdown('<div class="card-bekleyen">', unsafe_allow_html=True)
         st.markdown("<h2 style='color:#64748b; margin-top:0; font-size:18px;'>⏳ ADAY ARAÇ BEKLENİYOR</h2>", unsafe_allow_html=True)
-        st.markdown("<br><br><br><p style='font-size:15px; padding:0 20px;'>Link girip <b>🚀 Analiz Et</b> butonuna bastığınızda, sistem ilan kodlarından aracın gerçek fotoğrafını ayıklayarak buraya yansıtacaktır.</p><br><br><br><br>", unsafe_allow_html=True)
+        st.markdown("<br><br><br><p style='font-size:15px; padding:0 20px;'>Link girip <b>🚀 Analiz Et</b> butonuna bastığınızda, sistem ilan kodlarından aracın gerçek fotoğrafını ayıklayarak tam boyutuyla buraya yansıtacaktır.</p><br><br><br><br>", unsafe_allow_html=True)
         st.markdown('</div>', unsafe_allow_html=True)
     else:
         with st.spinner("İlandaki orijinal araç fotoğrafı ve teknik veriler çözümleniyor..."):
@@ -184,5 +183,5 @@ with col2:
                     st.balloons()
                     st.success("🔥 KAÇIRMA! Bu araç sabit aracınızdan hem daha ucuz hem de kilometresi daha düşük!")
                 else:
-                    st.info("⚖️ Analiz Tamamlandı: Kriterler yan yana milimetrik olarak listelenmiştir.")
+                    st.error("❌ Bu Karşılaştırma Mantıksız: Sabit aracınız bütçe, kilometre ve yaş kriterlerinin tamamında aday araçtan çok daha avantajlı konumdadır.")
                 st.markdown('</div>', unsafe_allow_html=True)
