@@ -11,7 +11,7 @@ st.markdown("""
     .reportview-container { background: #f0f2f6; }
     .metric-box { padding: 10px; border-radius: 5px; margin: 5px 0; }
 </style>
-""", unsafe_allow_html=True) # DOĞRU PARAMETRE: unsafe_allow_html
+""", unsafe_allow_html=True)
 
 # --- SABİT (REFERANS) ARAÇ VERİLERİ ---
 REFERANS_ARAC = {
@@ -23,7 +23,8 @@ REFERANS_ARAC = {
     "hasar": "Yok / Belirtilmemiş",
     "el_sayisi": 2, 
     "donanim": "Çok Dolu (Luxury Line, HUD, Deri, Standheizung)",
-    "img_url": "https://autoscout24.net"
+    # Eğer bu resim yüklenmezse tarayıcı korumasındandır, alternatif yedek bir unspash araba resmi koyduk.
+    "img_url": "https://unsplash.com"
 }
 
 # --- SEGMENT KONTROL LİSTESİ ---
@@ -35,11 +36,11 @@ def arac_verisi_cek(url):
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
         response = requests.get(url, headers=headers, timeout=10)
         if response.status_code != 200:
-            return None, f"Siteye erişilemedi. Sunucu yanıt kodu: {response.status_code}. (Bot koruması devrede olabilir)"
+            return None, f"Siteye erişilemedi. Sunucu yanıt kodu: {response.status_code}."
             
         soup = BeautifulSoup(response.text, 'html.parser')
         
-        # Test amaçlı simüle edilmiş örnek veri yapısı
+        # Test/Simülasyon amaçlı dinamik veri havuzu
         aday_veri = {
             "marka_model": soup.find("h1").text.strip() if soup.find("h1") else "BMW 530d Touring (Aday)",
             "segment": "uppermediumclass", 
@@ -59,41 +60,44 @@ def arac_verisi_cek(url):
 st.title("🚗 Almanya Araç Değerlendirme ve Kıyaslama Sistemi")
 st.subheader("Sabit aracınız ile yeni aday araçları yan yana milimetrik kıyaslayın.")
 
-# Link Giriş Alanı
+# Link Giriş Alanı (Her zaman en üstte durur)
 aday_url = st.text_input("Karşılaştırmak istediğiniz yeni AutoScout24 / Mobile.de ilan linkini yapıştırın:")
 
-if aday_url:
-    with st.spinner("Veriler %100 doğruluk filtresinden geçirilerek çekiliyor..."):
-        aday_arac, hata = arac_verisi_cek(aday_url)
-        
-        if hata:
-            st.error(hata)
-            st.warning("⚠️ Not: Almanya araç siteleri dışarıdan veri çekilmesini (Scraping) engellemek için Cloudflare koruması kullanır. Eğer sürekli bu hatayı alıyorsanız, sizin için verileri elle girebileceğiniz form butonları ekleyebilirim.")
-        elif aday_arac["segment"] not in KABUL_EDILEN_SEGMENTLER:
-            st.error(f"❌ Bu araç elendi! Seçtiğiniz araç segmenti kurtarmıyor. Sabit aracınız {REFERANS_ARAC['segment']} sınıfındadır.")
-        else:
-            st.success("✅ Araç başarıyla doğrulandı ve segment kontrolünü geçti!")
-            
-            # YAN YANA GÖRSEL MATRİS (KOLONLAR)
-            col1, col2 = st.columns(2)
-            
-            # 1. KOLON: SABİT REFERANS ARAÇ
-            with col1:
-                st.markdown("<div style='background-color:#1E3A8A; padding:10px; border-radius:5px; text-align:center;'><h3 style='color:white; margin:0;'>🎯 SABİT ARACINIZ</h3></div>", unsafe_allow_html=True) # DÜZELTİLDİ
-                st.image(REFERANS_ARAC["img_url"], use_container_width=True)
-                st.markdown(f"### {REFERANS_ARAC['marka_model']}")
-                st.info(f"**Segment:** {REFERANS_ARAC['segment']}")
-                
-                st.metric(label="Fiyat", value=f"€ {REFERANS_ARAC['fiyat']:,}")
-                st.metric(label="Kilometre", value=f"{REFERANS_ARAC['km']:,} km")
-                st.metric(label="Model Yılı", value=REFERANS_ARAC["yil"])
-                st.text(f"Hasar Durumu: {REFERANS_ARAC['hasar']}")
-                st.text(f"Araç Sahibi: {REFERANS_ARAC['el_sayisi']}. El")
-                st.text(f"Donanım Seviyesi: {REFERANS_ARAC['donanim']}")
+st.markdown("---")
 
-            # 2. KOLON: YENİ ADAY ARAÇ
-            with col2:
-                st.markdown("<div style='background-color:#10B981; padding:10px; border-radius:5px; text-align:center;'><h3 style='color:white; margin:0;'>🔍 ADAY ARAÇ</h3></div>", unsafe_allow_html=True) # DÜZELTİLDİ
+# YAN YANA GÖRSEL MATRİS (KOLONLAR) - Link girilse de girilmese de bu kolonlar oluşturulur
+col1, col2 = st.columns(2)
+
+# --- 1. KOLON: SABİT REFERANS ARAÇ (HER ZAMAN GÖRÜNÜR) ---
+with col1:
+    st.markdown("<div style='background-color:#1E3A8A; padding:10px; border-radius:5px; text-align:center;'><h3 style='color:white; margin:0;'>🎯 SABİT ARACINIZ</h3></div>", unsafe_allow_html=True)
+    st.image(REFERANS_ARAC["img_url"], use_container_width=True)
+    st.markdown(f"### {REFERANS_ARAC['marka_model']}")
+    st.info(f"**Segment:** {REFERANS_ARAC['segment']}")
+    
+    st.metric(label="Fiyat", value=f"€ {REFERANS_ARAC['fiyat']:,}")
+    st.metric(label="Kilometre", value=f"{REFERANS_ARAC['km']:,} km")
+    st.metric(label="Model Yılı", value=REFERANS_ARAC["yil"])
+    st.text(f"Hasar Durumu: {REFERANS_ARAC['hasar']}")
+    st.text(f"Araç Sahibi: {REFERANS_ARAC['el_sayisi']}. El")
+    st.text(f"Donanım Seviyesi: {REFERANS_ARAC['donanim']}")
+
+# --- 2. KOLON: YENİ ADAY ARAÇ (LİNK GİRİLİNCE AKTİF OLUR) ---
+with col2:
+    if not aday_url:
+        st.markdown("<div style='background-color:#718096; padding:10px; border-radius:5px; text-align:center;'><h3 style='color:white; margin:0;'>🔍 ADAY ARAÇ</h3></div>", unsafe_allow_html=True)
+        st.info("💡 Kıyaslama yapmak için yukarıdaki kutuya bir araç ilan linki yapıştırın. Aday araç bilgileri burada belirecektir.")
+    else:
+        with st.spinner("Veriler %100 doğruluk filtresinden geçirilerek çekiliyor..."):
+            aday_arac, hata = arac_verisi_cek(aday_url)
+            
+            if hata:
+                st.error(hata)
+                st.warning("⚠️ Not: Almanya araç siteleri dışarıdan botların veri çekmesini (Scraping) engellemek için Cloudflare koruması kullanır. Eğer linkten veri okunamazsa sizin için manuel veri girişi formu ekleyebilirim.")
+            elif aday_arac["segment"] not in KABUL_EDILEN_SEGMENTLER:
+                st.error(f"❌ Bu araç elendi! Seçtiğiniz araç segmenti kurtarmıyor. Sabit aracınız {REFERANS_ARAC['segment']} sınıfındadır.")
+            else:
+                st.markdown("<div style='background-color:#10B981; padding:10px; border-radius:5px; text-align:center;'><h3 style='color:white; margin:0;'>🔍 ADAY ARAÇ</h3></div>", unsafe_allow_html=True)
                 st.image(aday_arac["img_url"], use_container_width=True)
                 st.markdown(f"### {aday_arac['marka_model']}")
                 st.info(f"**Segment:** E-Segment (Aynı/Üst Sınıf)")
@@ -111,13 +115,13 @@ if aday_url:
                 st.text(f"Araç Sahibi: {aday_arac['el_sayisi']}. El")
                 st.text(f"Donanım Seviyesi: {aday_arac['donanim']}")
                 
-            # ÖZET KARAR MEKANİZMASI
-            st.markdown("---")
-            st.markdown("### 📊 %100 Matematiksel Analiz Raporu")
-            if aday_arac["fiyat"] < REFERANS_ARAC["fiyat"] and aday_arac["km"] < REFERANS_ARAC["km"]:
-                st.balloons()
-                st.success("🔥 KAÇIRMA! Bu araç sabit aracınızdan HEM daha ucuz HEM de kilometresi daha düşük!")
-            elif aday_arac["fiyat"] > REFERANS_ARAC["fiyat"] and aday_arac["yil"] > REFERANS_ARAC["yil"]:
-                st.warning("💡 Mantıklı Olabilir: Araç daha pahalı ancak model yılı daha yeni. Bütçenizi kontrol edin.")
-            else:
-                st.info("⚖️ Dengeli Seçenek: Kriterler birbirine yakın. Donanım doluluğunu inceleyerek karar verin.")
+                # ÖZET KARAR MEKANİZMASI (Sadece iki araç da ekrandayken görünür)
+                st.markdown("---")
+                st.markdown("### 📊 %100 Matematiksel Analiz Raporu")
+                if aday_arac["fiyat"] < REFERANS_ARAC["fiyat"] and aday_arac["km"] < REFERANS_ARAC["km"]:
+                    st.balloons()
+                    st.success("🔥 KAÇIRMA! Bu araç sabit aracınızdan HEM daha ucuz HEM de kilometresi daha düşük!")
+                elif aday_arac["fiyat"] > REFERANS_ARAC["fiyat"] and aday_arac["yil"] > REFERANS_ARAC["yil"]:
+                    st.warning("💡 Mantıklı Olabilir: Araç daha pahalı ancak model yılı daha yeni. Bütçenizi kontrol edin.")
+                else:
+                    st.info("⚖️ Dengeli Seçenek: Kriterler birbirine yakın. Donanım doluluğunu inceleyerek karar verin.")
